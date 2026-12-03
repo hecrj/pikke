@@ -1,9 +1,12 @@
 use std::sync::Arc;
 
 use mlua::{Lua, Result, Table, UserData, UserDataFields, UserDataMethods, Value};
-use vello_cpu::kurbo::{Affine, BezPath, PathEl, Rect, Shape};
+use vello_cpu::kurbo::{Affine, BezPath, Circle, PathEl, Rect, Shape};
 
-use crate::Scale;
+use crate::lua;
+use crate::{Point, Scale};
+
+const TESSELLATION_TOLERANCE: f64 = 0.1;
 
 #[derive(Clone, Debug, Default)]
 pub struct Path {
@@ -14,6 +17,14 @@ impl Path {
     pub fn new() -> Path {
         Path {
             raw: Arc::new(BezPath::new()),
+        }
+    }
+
+    pub fn circle(center: Point, radius: f32) -> Path {
+        let circle = Circle::new((center.x as f64, center.y as f64), radius as f64);
+
+        Path {
+            raw: Arc::new(circle.to_path(TESSELLATION_TOLERANCE)),
         }
     }
 
@@ -145,6 +156,23 @@ pub fn install(lua: &Lua, env: &Table) -> crate::Result<()> {
     env.set(
         "path",
         lua.create_function(|_lua, (): ()| -> Result<Path> { Ok(Path::new()) })?,
+    )?;
+
+    env.set(
+        "circle",
+        lua.create_function(|_lua, opts: Table| -> Result<Path> {
+            let radius = lua::number("circle", "radius", opts.get("radius")?)?;
+
+            if radius < 0.0 {
+                return Err(mlua::Error::RuntimeError(
+                    "circle: 'radius' must be a non-negative number".to_owned(),
+                ));
+            }
+
+            let center = lua::point("circle", opts.get("center")?)?;
+
+            Ok(Path::circle(center, radius))
+        })?,
     )?;
 
     Ok(())

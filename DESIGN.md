@@ -83,6 +83,7 @@ change is a script edit; an op-behavior change is an engine edit.
 | `stream` | `stream(program, opts) → Stream` | Run an external frame producer (`opts`: `{width, height, args, alpha}`; `args` an array of strings/numbers, numbers rendered for the command line; `alpha` the frame encoding: `"straight"` (default) or `"premultiplied"`). Returns a **lazy** stream of `Image` frames. |
 | `rectangle` | `rectangle({x, y, size}) → Rectangle` | A rect; `x`/`y` top-left (px), `size` a scalar (w=h) or `{w, h}`. |
 | `path` | `path() → Path` | An empty path (logical px); painted by `fill`. |
+| `circle` | `circle({radius, center}) → Path` | A path holding one closed circle (logical px): `radius` (px, default 0) around `center` (a `Point` or `{x, y}`, a missing `x`/`y` is 0); painted by `fill`. |
 | `text` | `text(str, {font, size, weight, x, y}) → Text` | Lay out a string; the ink box's top-left at `x`/`y` (default 0). `size`: px. `weight`: font weight (default 400). Painted by `fill`. |
 | `srgb` | `srgb(r, g, b, a) → Color` | A `Color` from the sRGB channels `r`/`g`/`b`/`a` (0–1, the authoring space), decoded to linear light (see *Color space*); `a` defaults to 1.0. |
 | `point` | `point({x, y}) → Point` | A point (px); a missing `x`/`y` is 0. |

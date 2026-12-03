@@ -20,7 +20,7 @@ pub fn install(lua: &Lua, env: &Table) -> crate::Result<()> {
     env.set(
         "point",
         lua.create_function(|_lua, value: Value| -> mlua::Result<Point> {
-            lua::point("point", &value)
+            lua::point("point", Some(value))
         })?,
     )?;
 

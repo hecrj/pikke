@@ -13,7 +13,11 @@ pub fn as_rectangle(value: &Value) -> Option<Rectangle> {
         .map(|rectangle| *rectangle)
 }
 
-pub fn point(operation: &str, value: &Value) -> Result<Point> {
+pub fn point(operation: &str, value: Option<Value>) -> Result<Point> {
+    let Some(value) = value else {
+        return Ok(Point { x: 0.0, y: 0.0 });
+    };
+
     if let Some(point) = value
         .as_userdata()
         .and_then(|data| data.borrow::<Point>().ok())
