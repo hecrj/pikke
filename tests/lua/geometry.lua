@@ -17,6 +17,10 @@ assert(not ok, "a size table needs both dims")
 
 local box = rectangle({ x = 10, y = 20, size = { 100, 50 } })
 
+local center = box:center()
+assert(center.x == 60, center.x)
+assert(center.y == 45, center.y)
+
 local padded = box:padded(10)
 assert(padded.x == 0, padded.x)
 assert(padded.y == 10, padded.y)

@@ -127,6 +127,7 @@ change is a script edit; an op-behavior change is an engine edit.
 | `translate` | `text:translate({x, y})` | Move the ink box by a logical offset. In place. |
 | `move_to` | `text:move_to({x, y})` | Move the ink box to a logical point (`x`/`y` default 0). In place. |
 | `padded` | `rectangle:padded(n) → Rectangle` | The rect grown by `n` px on all sides; `padded({vertical, horizontal})` grows top/bottom and left/right; `padded({left, top, right, bottom})` grows each side (a missing side is 0). |
+| `center` | `rectangle:center() → Point` | The rect's center (logical px) as a `Point`. |
 | `move_to` | `path:move_to({x, y})` | Start a subpath at a logical point (`x`/`y` default 0). In place. |
 | `line_to` | `path:line_to({x, y})` | Extend the current subpath with a straight line to a logical point (`x`/`y` default 0). In place. |
 | `close` | `path:close()` | Close the current subpath. In place. |

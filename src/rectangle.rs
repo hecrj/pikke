@@ -1,5 +1,6 @@
 use mlua::{Lua, Result, Table, UserData, UserDataFields, UserDataMethods, Value};
 
+use crate::Point;
 use crate::lua;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -35,6 +36,13 @@ impl Rectangle {
             y,
             width,
             height,
+        }
+    }
+
+    pub fn center(&self) -> Point {
+        Point {
+            x: self.x + self.width / 2.0,
+            y: self.y + self.height / 2.0,
         }
     }
 
@@ -110,6 +118,10 @@ impl UserData for Rectangle {
             };
 
             Ok(this.padded(padding))
+        });
+
+        methods.add_method("center", |_lua, this, (): ()| -> Result<Point> {
+            Ok(this.center())
         });
     }
 }
