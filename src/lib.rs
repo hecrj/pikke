@@ -1,3 +1,4 @@
+mod affine;
 mod color;
 mod engine;
 mod error;
@@ -16,6 +17,7 @@ mod viewport;
 
 pub mod gradient;
 
+pub use affine::Affine;
 pub use color::Color;
 pub use engine::Engine;
 pub use engine::Settings;

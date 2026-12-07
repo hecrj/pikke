@@ -4,8 +4,8 @@ use std::sync::Arc;
 use mlua::{AnyUserData, Function, IntoLua, Lua, Table, Value};
 
 use crate::{
-    Compression, Error, Result, Scale, Video, color, font, gradient, image, path, point, rectangle,
-    stream, text,
+    Compression, Error, Result, Scale, Video, affine, color, font, gradient, image, path, point,
+    rectangle, stream, text,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -62,6 +62,7 @@ impl Engine {
         font::install(&lua, &env)?;
         rectangle::install(&lua, &env)?;
         path::install(&lua, &env)?;
+        affine::install(&lua, &env)?;
         text::install(&lua, &env, settings.scale)?;
         stream::install(&lua, &env, settings.scale, settings.framerate)?;
 
