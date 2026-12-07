@@ -5,8 +5,6 @@ use std::sync::{Arc, Mutex};
 
 use mlua::{AnyUserData, Lua, Table, UserData, UserDataFields, UserDataMethods};
 use png::{BitDepth, ColorType, Encoder};
-use skrifa::outline::OutlineGlyphCollection;
-use skrifa::prelude::{FontRef, GlyphId, LocationRef, NormalizedCoord, Size};
 use vello_cpu::kurbo::{Affine, Rect};
 use vello_cpu::{
     Pixmap, RenderContext, Resources,
@@ -15,7 +13,6 @@ use vello_cpu::{
 
 use crate::color;
 use crate::lua;
-use crate::path::PathPen;
 use crate::{Color, Error, Paint, Path, Rectangle, Result, Scale, Text, Viewport};
 
 #[derive(Debug)]
@@ -571,51 +568,22 @@ impl<Space: 'static> Image<Space> {
             (raster_y1 - raster_y0) as u16,
         );
         let (layout_x, layout_y) = (box_x - ink_x, box_y - ink_y);
+        let scale = f64::from(scale);
 
         let mut resources = Resources::new();
         let mut context = RenderContext::new(raster_width, raster_height);
-        context.set_transform(Affine::translate((
-            (layout_x - raster_x0) as f64,
-            (layout_y - raster_y0) as f64,
-        )));
+        context.set_transform(Affine::new([
+            scale,
+            0.0,
+            0.0,
+            scale,
+            (layout_x - raster_x0) as f64 - scale * (text.x as f64 - text.ink_min.0 as f64),
+            (layout_y - raster_y0) as f64 - scale * (text.y as f64 - text.ink_min.1 as f64),
+        ]));
         context.set_paint(AlphaColor::<Srgb>::BLACK);
 
-        for run in text.runs() {
-            for glyph in run.glyphs() {
-                let Some(font) =
-                    FontRef::from_index(glyph.font.data.as_ref(), glyph.font.index).ok()
-                else {
-                    continue;
-                };
-
-                let collection = OutlineGlyphCollection::new(&font);
-                let Some(glyph_outline) = collection.get(GlyphId::new(glyph.id)) else {
-                    continue;
-                };
-
-                let coords: Vec<NormalizedCoord> = glyph
-                    .location
-                    .iter()
-                    .map(|coord| NormalizedCoord::from_bits(coord.to_bits()))
-                    .collect();
-
-                let location = LocationRef::new(&coords);
-                let mut pen = PathPen::new();
-                let Ok(_) = glyph_outline.draw((Size::new(glyph.size), location), &mut pen) else {
-                    continue;
-                };
-                let mut path = pen.path;
-                path.apply_affine(Affine::new([
-                    1.0,
-                    0.0,
-                    0.0,
-                    -1.0,
-                    glyph.x as f64,
-                    glyph.y as f64,
-                ]));
-                context.fill_path(&path);
-            }
-        }
+        let path = text.to_path();
+        context.fill_path(path.as_ref());
 
         let mut pixmap = Pixmap::new(raster_width, raster_height);
         context.render(&mut pixmap, &mut resources);
