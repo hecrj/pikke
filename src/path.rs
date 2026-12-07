@@ -236,6 +236,16 @@ impl UserData for Path {
             this.rotate(angle);
             Ok(())
         });
+
+        methods.add_method("snap", |_lua, this, scale: f32| -> mlua::Result<Path> {
+            if scale <= 0.0 || !scale.is_finite() {
+                return Err(mlua::Error::RuntimeError(
+                    "snap: 'scale' must be a positive number".to_owned(),
+                ));
+            }
+
+            Ok(this.snap(Scale::from(scale)))
+        });
     }
 }
 
