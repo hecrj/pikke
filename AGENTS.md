@@ -33,9 +33,9 @@ no content knowledge.
 
 ## Tests
 
-Avoid unit tests if possible. The Lua tests (`tests/lua/`) drive
-the real op API end-to-end and are the coverage of record for op
-behavior.
+Run `cargo test`. Avoid writing unit tests if possible. The Lua
+tests (`tests/lua/`) drive the real op API end-to-end and are the
+coverage of record for op behavior.
 
 ## Comments
 
