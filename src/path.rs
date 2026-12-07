@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use mlua::{Lua, Result, Table, UserData, UserDataFields, UserDataMethods, Value};
+use skrifa::outline::OutlinePen;
 use vello_cpu::kurbo::{Affine, BezPath, Circle, PathEl, Rect, Shape};
 
 use crate::lua;
@@ -18,6 +19,10 @@ impl Path {
         Path {
             raw: Arc::new(BezPath::new()),
         }
+    }
+
+    pub(crate) fn from_raw(raw: BezPath) -> Path {
+        Path { raw: Arc::new(raw) }
     }
 
     pub fn circle(center: Point, radius: f32) -> Path {
@@ -82,6 +87,53 @@ impl Path {
 impl AsRef<BezPath> for Path {
     fn as_ref(&self) -> &BezPath {
         &self.raw
+    }
+}
+
+pub(crate) struct PathPen {
+    pub(crate) path: BezPath,
+}
+
+impl PathPen {
+    pub(crate) fn new() -> PathPen {
+        PathPen {
+            path: BezPath::new(),
+        }
+    }
+}
+
+impl OutlinePen for PathPen {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.path.move_to((x as f64, y as f64));
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.path.line_to((x as f64, y as f64));
+    }
+
+    fn quad_to(&mut self, control_x: f32, control_y: f32, x: f32, y: f32) {
+        self.path
+            .quad_to((control_x as f64, control_y as f64), (x as f64, y as f64));
+    }
+
+    fn curve_to(
+        &mut self,
+        control_x: f32,
+        control_y: f32,
+        control1_x: f32,
+        control1_y: f32,
+        x: f32,
+        y: f32,
+    ) {
+        self.path.curve_to(
+            (control_x as f64, control_y as f64),
+            (control1_x as f64, control1_y as f64),
+            (x as f64, y as f64),
+        );
+    }
+
+    fn close(&mut self) {
+        self.path.close_path();
     }
 }
 

@@ -79,6 +79,44 @@ must_fail("move_to: 'y' must be finite", function()
   layout:move_to({ y = math.huge })
 end)
 
+local direct = blank({ width = 400, height = 400 })
+direct:fill(layout, "#000000")
+
+local outlined = layout:to_path()
+local routed = blank({ width = 400, height = 400 })
+routed:fill(outlined, "#000000")
+
+local all = rectangle({ size = { 400, 400 } })
+local direct_coverage = direct:coverage_in(all)
+local routed_coverage = routed:coverage_in(all)
+
+assert(direct_coverage > 0, "the text paints ink")
+assert(
+  math.abs(direct_coverage - routed_coverage) <= direct_coverage * 0.1,
+  "the path traces the text"
+)
+
+local placed = text("Noto", { font = face, size = 100, x = 50, y = 50 })
+local moved = blank({ width = 400, height = 400 })
+moved:fill(placed:to_path(), "#000000")
+
+assert(
+  moved:coverage_in(rectangle({ size = { 400, 50 } })) == 0,
+  "the path sits at its y"
+)
+assert(
+  moved:coverage_in(rectangle({ x = 0, size = { 50, 400 } })) == 0,
+  "the path sits at its x"
+)
+
+local empty = text("", { font = face, size = 100 })
+local nothing = blank({ width = 50, height = 50 })
+nothing:fill(empty:to_path(), "#000000")
+assert(
+  nothing:coverage_in(rectangle({ size = { 50, 50 } })) == 0,
+  "an empty string has no ink"
+)
+
 return {
   render = function()
   end,

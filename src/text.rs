@@ -8,10 +8,12 @@ use parley::{
 };
 use skrifa::outline::{OutlineGlyphCollection, OutlinePen};
 use skrifa::prelude::{FontRef, GlyphId, LocationRef, NormalizedCoord, Size};
+use vello_cpu::kurbo::{Affine, BezPath};
 
 use crate::font::Font;
 use crate::lua;
-use crate::{Rectangle, Result, Scale, Viewport};
+use crate::path::PathPen;
+use crate::{Path, Rectangle, Result, Scale, Viewport};
 
 static LAYOUTS: LazyLock<Mutex<LayoutContext<()>>> =
     LazyLock::new(|| Mutex::new(LayoutContext::new()));
@@ -97,6 +99,55 @@ impl Text {
     pub fn translate(&mut self, dx: f32, dy: f32) {
         self.x += dx;
         self.y += dy;
+    }
+
+    pub fn to_path(&self) -> Path {
+        let mut raw = BezPath::new();
+
+        for run in self.runs() {
+            for glyph in run.glyphs() {
+                let Some(font) =
+                    FontRef::from_index(glyph.font.data.as_ref(), glyph.font.index).ok()
+                else {
+                    continue;
+                };
+                let collection = OutlineGlyphCollection::new(&font);
+                let Some(glyph_outline) = collection.get(GlyphId::new(glyph.id)) else {
+                    continue;
+                };
+                let coords: Vec<NormalizedCoord> = glyph
+                    .location
+                    .iter()
+                    .map(|coord| NormalizedCoord::from_bits(coord.to_bits()))
+                    .collect();
+                let location = LocationRef::new(&coords);
+                let mut pen = PathPen::new();
+                let Ok(_) = glyph_outline.draw((Size::new(glyph.size), location), &mut pen) else {
+                    continue;
+                };
+                pen.path.apply_affine(Affine::new([
+                    1.0,
+                    0.0,
+                    0.0,
+                    -1.0,
+                    glyph.x as f64,
+                    glyph.y as f64,
+                ]));
+                raw.extend(pen.path.elements().iter().copied());
+            }
+        }
+
+        let inverse = 1.0 / f64::from(self.viewport.scale());
+        raw.apply_affine(Affine::new([
+            inverse,
+            0.0,
+            0.0,
+            inverse,
+            self.x as f64 - self.ink_min.0 as f64,
+            self.y as f64 - self.ink_min.1 as f64,
+        ]));
+
+        Path::from_raw(raw)
     }
 }
 
@@ -269,6 +320,10 @@ impl UserData for Text {
                 Ok(())
             },
         );
+
+        methods.add_method("to_path", |_lua, this, (): ()| -> mlua::Result<Path> {
+            Ok(this.to_path())
+        });
     }
 }
 
