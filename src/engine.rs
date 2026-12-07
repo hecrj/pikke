@@ -51,8 +51,9 @@ impl Engine {
 
         let script_dir = script
             .parent()
-            .map(|dir| dir.to_path_buf())
-            .unwrap_or_default();
+            .filter(|dir| !dir.as_os_str().is_empty())
+            .unwrap_or(Path::new("."))
+            .to_path_buf();
 
         point::install(&lua, &env)?;
         color::install(&lua, &env)?;
