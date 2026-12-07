@@ -464,16 +464,17 @@ impl<Space: 'static> Image<Space> {
                 )
             }
             Geometry::Path(path) => {
-                let path = path.snap(self.viewport.scale());
-                let bounds = path.bounds();
+                let scale = f64::from(self.viewport.scale());
+                context.set_transform(Affine::scale(scale));
 
+                let bounds = path.bounds();
                 context.fill_path(path.as_ref());
 
                 (
-                    bounds.x0 as f32,
-                    bounds.y0 as f32,
-                    bounds.x1 as f32,
-                    bounds.y1 as f32,
+                    (bounds.x0 * scale) as f32,
+                    (bounds.y0 * scale) as f32,
+                    (bounds.x1 * scale) as f32,
+                    (bounds.y1 * scale) as f32,
                 )
             }
         };
