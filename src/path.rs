@@ -53,6 +53,30 @@ impl Path {
         raw.apply_affine(Affine::translate((x as f64, y as f64)));
     }
 
+    pub fn rotate(&mut self, angle: f32) {
+        if self.raw.elements().is_empty() {
+            return;
+        }
+
+        let raw = Arc::make_mut(&mut self.raw);
+        let bounds = raw.bounding_box();
+        let center_x = (bounds.x0 + bounds.x1) / 2.0;
+        let center_y = (bounds.y0 + bounds.y1) / 2.0;
+
+        let radians = (angle as f64).to_radians();
+        let cos = radians.cos();
+        let sin = radians.sin();
+
+        raw.apply_affine(Affine::new([
+            cos,
+            sin,
+            -sin,
+            cos,
+            center_x * (1.0 - cos) + sin * center_y,
+            center_y * (1.0 - cos) - sin * center_x,
+        ]));
+    }
+
     pub fn snap(&self, scale: Scale) -> Self {
         let mut path = BezPath::clone(&self.raw);
 
@@ -201,6 +225,17 @@ impl UserData for Path {
                 Ok(())
             },
         );
+
+        methods.add_method_mut("rotate", |_lua, this, angle: f32| -> mlua::Result<()> {
+            if !angle.is_finite() {
+                return Err(mlua::Error::RuntimeError(
+                    "rotate: 'angle' must be finite".to_owned(),
+                ));
+            }
+
+            this.rotate(angle);
+            Ok(())
+        });
     }
 }
 
