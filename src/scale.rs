@@ -68,3 +68,11 @@ impl ops::Div<Scale> for f32 {
         self / rhs.0
     }
 }
+
+impl ops::Div<Scale> for Point {
+    type Output = Point;
+
+    fn div(self, rhs: Scale) -> Self::Output {
+        Point::new(self.x / rhs.0 as f64, self.y / rhs.0 as f64)
+    }
+}

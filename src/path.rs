@@ -83,16 +83,16 @@ impl Path {
         for element in path.elements_mut() {
             match element {
                 PathEl::MoveTo(point) | PathEl::LineTo(point) => {
-                    *point = (*point * scale).round();
+                    *point = (*point * scale).round() / scale;
                 }
                 PathEl::QuadTo(a, b) => {
-                    *a = (*a * scale).round();
-                    *b = (*b * scale).round();
+                    *a = (*a * scale).round() / scale;
+                    *b = (*b * scale).round() / scale;
                 }
                 PathEl::CurveTo(a, b, c) => {
-                    *a = (*a * scale).round();
-                    *b = (*b * scale).round();
-                    *c = (*c * scale).round();
+                    *a = (*a * scale).round() / scale;
+                    *b = (*b * scale).round() / scale;
+                    *c = (*c * scale).round() / scale;
                 }
                 PathEl::ClosePath => {}
             }
